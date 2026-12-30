@@ -1,4 +1,5 @@
 import express from 'express';
+import { eventRouter } from './modules/events/event.routes.js';
 
 export const app = express();
 
@@ -10,12 +11,4 @@ app.use((req, res, next) => {
     next();
 });
 
-const events = [{ id: 1, title: 'Dhaka Tech Fest', seats: 100 }];
-
-app.get('/events', (req, res) => {
-    res.status(200).json({
-        "success": true,
-        "message": "Events fetched successfully.",
-        "data": events
-    });
-});
+app.use('/events', eventRouter);
