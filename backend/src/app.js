@@ -12,3 +12,23 @@ app.use((req, res, next) => {
 });
 
 app.use('/events', eventRouter);
+
+
+app.use((err, req, res, next) => {
+    let status = err.status || 500;
+    let message = err.message;
+
+    if(err.name === 'ValidationError') status = 400;
+
+    if(err.name === 'CastError') {
+        status = 400;
+        message = `Invalid value for ${err.path}`;
+    }
+
+    if(status >= 500) message = 'Something went wrong';
+
+    res.status(status).json({
+        success: false,
+        message
+    });
+});
