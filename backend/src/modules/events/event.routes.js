@@ -50,4 +50,47 @@ eventRouter.get('/:id', async (req, res) => {
         message: "Event fetched successfully",
         data: event
     });
-})
+});
+
+eventRouter.patch('/:id', async (req, res) => {
+    const id = req.params.id;
+    const { totalSeats } = req.body ?? {};
+
+    if (!Number.isInteger(totalSeats) || totalSeats <= 0) {
+        return res.status(400).json({
+            success: false,
+            message: "totalSeats must be a positive integer"
+        });
+    }
+
+    const event = await Event.findOne({ _id: id });
+
+    if(!event) {
+        return res.status(404).json({
+            success: false,
+            message: "Event not found"
+        });
+    }
+
+    const difference = totalSeats - event.totalSeats;
+    const newAvailable = event.availableSeats + difference;
+
+    if(newAvailable < 0) {
+        return res.status(409).json({
+            success: false,
+            message: `${event.totalSeats - event.availableSeats} seats are already booked`
+        });
+    }
+
+    event.totalSeats = totalSeats;
+    event.availableSeats = newAvailable;
+
+    const newEvent = await event.save();
+
+    res.status(200).json({
+        success: true,
+        message: "Event updated successfully",
+        data: newEvent
+    });
+});
+
