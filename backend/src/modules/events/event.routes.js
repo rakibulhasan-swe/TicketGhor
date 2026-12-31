@@ -94,3 +94,31 @@ eventRouter.patch('/:id', async (req, res) => {
     });
 });
 
+eventRouter.delete('/:id', async (req, res) => {
+    const id = req.params.id;
+
+    const event = await Event.findOne({ _id: id });
+
+    if(!event) {
+        return res.status(404).json({
+            success: false,
+            message: "Event not found"
+        });
+    }
+
+    const bookings = event.totalSeats - event.availableSeats;
+
+    if(bookings > 0) {
+        return res.status(409).json({
+            success: false,
+            message: "Cannot delete an event that has bookings"
+        });
+    }
+
+    await event.deleteOne({ _id: id });
+
+    res.status(200).json({
+        success: true,
+        message: "Event deleted successfully"
+    });
+});
